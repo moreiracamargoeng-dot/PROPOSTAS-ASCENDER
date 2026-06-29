@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Ascender Solar — Gerador de Propostas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+:root{
+  --navy:#0B1F3A;--gold:#C89B3C;--gold-light:#E8B84B;--gold-pale:#FFF8E7;
+  --gray-50:#F8F9FA;--gray-100:#F1F3F5;--gray-200:#E9ECEF;--gray-400:#ADB5BD;
+  --gray-600:#6C757D;--gray-800:#343A40;
+  --green:#1A7A4A;--green-bg:#E8F5EE;--red:#C0392B;--purple:#6D28D9;
+  --radius:10px;--shadow:0 2px 16px rgba(11,31,58,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--gray-50);color:var(--gray-800)}
+/* HEADER */
+header{background:var(--navy);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:32px;height:32px;background:var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-text{font-size:15px;font-weight:700;color:#fff}.logo-text span{color:var(--gold-light)}
+.header-tag{font-size:11px;font-weight:500;color:var(--gold-light);background:rgba(200,155,60,.15);border:1px solid rgba(200,155,60,.3);padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px}
+/* LAYOUT */
+.page{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card-title{font-size:12px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--gray-200)}
+.section-divider{border:none;border-top:3px solid var(--gold);margin:28px 0;opacity:.4}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:680px){.g2{grid-template-columns:1fr}}
+@media(max-width:520px){.g3{grid-template-columns:1fr 1fr}}
+/* FORM */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--navy);margin-bottom:5px}
+.hint{font-weight:400;color:var(--gray-600);font-size:11px}
+input[type=number],input[type=text],select{width:100%;height:40px;border:1.5px solid var(--gray-200);border-radius:7px;padding:0 12px;font-size:14px;font-family:inherit;color:var(--gray-800);background:#fff;appearance:none;transition:border-color .15s}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236C757D' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,155,60,.12)}
+/* TOGGLE */
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+.tg input[type=radio]{display:none}
+.tg label{flex:1;min-width:80px;text-align:center;padding:9px 6px;border:1.5px solid var(--gray-200);border-radius:7px;font-size:13px;font-weight:500;color:var(--gray-600);cursor:pointer;transition:all .15s;margin:0;line-height:1.3}
+.tg input[type=radio]:checked+label{border-color:var(--gold);background:var(--gold-pale);color:var(--navy);font-weight:600}
+/* CHECKBOX */
+.chk{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:7px;cursor:pointer;user-select:none;transition:all .15s}
+.chk.on{border-color:var(--gold);background:var(--gold-pale)}
+.chk input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);flex-shrink:0}
+.chk span{font-size:13px;font-weight:500;color:var(--navy)}
+/* ADQ OPTIONS */
+.adq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.adq-grid input[type=radio]{display:none}
+.adq-grid label{display:block;text-align:center;padding:10px 6px;border:1.5px solid var(--gray-200);border-radius:7px;font-size:12px;font-weight:500;color:var(--gray-600);cursor:pointer;transition:all .15s}
+.adq-grid input[type=radio]:checked+label{border-color:var(--purple);background:#F5F3FF;color:var(--purple);font-weight:600}
+/* BTN */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 24px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+.btn-gold{background:var(--gold);color:var(--navy);width:100%}.btn-gold:hover{background:var(--gold-light)}
+.btn-outline{background:transparent;border:1.5px solid var(--navy);color:var(--navy)}.btn-outline:hover{background:var(--navy);color:#fff}
+.btn-sm{height:34px;font-size:12px;padding:0 14px}
+.btn-excel{background:#1D6F42;color:#fff}.btn-excel:hover{background:#155230}
+.btn-print{background:var(--navy);color:#fff}.btn-print:hover{opacity:.88}
+/* TELHADOS */
+.telhado-block{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:8px;padding:14px;margin-bottom:12px;position:relative}
+.telhado-block-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.tblk-result{margin-top:10px;padding:10px;border-radius:7px;background:#fff;border:1px solid var(--gray-200);font-size:12px;display:none}
+.tblk-result.on{display:block}
+.trow{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--gray-100)}
+.trow:last-child{border-bottom:none}
+.tv{font-weight:700;font-family:'DM Mono',monospace}
+.tv.ok{color:var(--green)}.tv.warn{color:#C25E10}.tv.err{color:var(--red)}
+.telhado-total{background:var(--navy);color:#fff;border-radius:8px;padding:14px 18px;margin-top:4px;display:none}
+.telhado-total.on{display:block}
+.btn-remove{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gray-400);font-size:18px;cursor:pointer;padding:2px 6px;border-radius:4px}
+.btn-remove:hover{background:#FEE2E2;color:var(--red)}
+.inv-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;margin-top:8px}
+.inv-badge.micro{background:#F0FDF4;color:#166534;border:1px solid #86EFAC}
+.inv-badge.string{background:#EFF6FF;color:#1E40AF;border:1px solid #93C5FD}
+/* RESULTADO */
+#resultado{display:none}
+.result-hero{background:var(--navy);border-radius:var(--radius);padding:26px;margin-bottom:18px;color:#fff}
+.hero-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--gold-light);margin-bottom:8px}
+.hero-title{font-size:24px;font-weight:700;color:#fff;margin-bottom:5px}
+.hero-sub{font-size:13px;color:rgba(255,255,255,.5)}
+/* KPI */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);border-left:3px solid var(--gold)}
+.kpi.green{border-left-color:var(--green)}.kpi.purple{border-left-color:var(--purple)}.kpi.gold{border-left-color:var(--gold)}
+.kpi-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--gray-600);margin-bottom:5px}
+.kpi-val{font-size:20px;font-weight:700;color:var(--navy);font-family:'DM Mono',monospace;line-height:1.1}
+.kpi-unit{font-size:11px;color:var(--gray-400);margin-top:2px}
+/* PROPOSTA DUAL */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:680px){.dual{grid-template-columns:1fr}}
+.prop-card{border-radius:var(--radius);border:2px solid;padding:20px}
+.prop-card.nec{border-color:var(--gold);background:var(--gold-pale)}
+.prop-card.rent{border-color:var(--purple);background:#F5F3FF}
+.prop-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.prop-card.nec .prop-label{color:var(--gold)}
+.prop-card.rent .prop-label{color:var(--purple)}
+.prop-price{font-size:28px;font-weight:700;font-family:'DM Mono',monospace;color:var(--navy);margin-bottom:4px}
+.prop-sub{font-size:12px;color:var(--gray-600);line-height:1.5;margin-top:8px}
+.prop-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.prop-row:last-child{border-bottom:none}
+.prop-row .pv{font-weight:600;font-family:'DM Mono',monospace}
+/* MAT TABLE */
+.mat-table{width:100%;border-collapse:collapse;font-size:13px}
+.mat-table th{background:var(--navy);color:var(--gold-light);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;text-align:left}
+.mat-table th:last-child,.mat-table td:last-child{text-align:right}
+.mat-table td{padding:9px 12px;border-bottom:1px solid var(--gray-100)}
+.mat-table tr:nth-child(even) td{background:var(--gray-50)}
+.mat-table .tr-sum td{background:var(--navy)!important;color:#fff;font-weight:700}
+.mat-table .tr-sum td:last-child{color:var(--gold-light)}
+.mat-table .tr-margin td{background:var(--gold-pale)!important;font-weight:700;color:var(--navy)}
+.mat-table .tr-final td{background:var(--gold)!important;font-weight:700;color:var(--navy);font-size:14px}
+.mat-table .tr-final-r td{background:#EDE9FE!important;font-weight:700;color:var(--purple);font-size:14px}
+.badge{font-size:10px;font-weight:600;padding:2px 6px;border-radius:10px}
+.badge.sim{background:#FFF0E8;color:#C25E10}.badge.nao{background:#E8F5EE;color:#1A7A4A}
+/* ALERTS */
+.alert{display:flex;gap:10px;padding:11px 15px;border-radius:8px;font-size:13px;line-height:1.5;margin-top:12px}
+.alert-info{background:#EEF4FF;color:#1A56DB;border:1px solid #C3D9FF}
+.alert-warn{background:#FFFBEB;color:#92400E;border:1px solid #FCD34D}
+.alert-ok{background:var(--green-bg);color:var(--green);border:1px solid #A8D5B8}
+.alert-purple{background:#F5F3FF;color:var(--purple);border:1px solid #DDD6FE}
+/* CHART */
+.chart-wrap{position:relative;height:270px;margin-bottom:8px}
+/* LIVE COST */
+#custos-panel{display:none}
+.lct{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.lct th{background:var(--gray-100);font-size:10px;font-weight:600;text-transform:uppercase;padding:7px 10px;text-align:left;color:var(--gray-600)}
+.lct th:last-child{text-align:right}
+.lct td{padding:7px 10px;border-bottom:1px solid var(--gray-100)}
+.lct td:last-child{text-align:right;font-family:'DM Mono',monospace;font-weight:600}
+.lct .ls td{background:var(--navy);color:#fff;font-weight:700}.lct .ls td:last-child{color:var(--gold-light)}
+.lct .lm td{background:var(--gold-pale);font-weight:700}
+.lct .lf td{background:var(--gold);font-weight:700;font-size:13px}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;padding:10px 14px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200);font-size:12px}
+.stat-row span{color:var(--gray-600)}.stat-row strong{color:var(--navy);font-family:'DM Mono',monospace}
+#admin-panel{display:none}
+.admin-banner{background:#142D52;color:var(--gold-light);font-size:12px;font-weight:600;text-align:center;padding:6px;border-radius:var(--radius) var(--radius) 0 0;letter-spacing:.5px}
+/* ACTIONS */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* PRINT */
+@media print{
+  header,.actions,#form-section,#admin-panel,#custos-panel,
+  button,.btn,.btn-sm{display:none!important}
+  #resultado{display:block!important}
+  .card,.prop-card{box-shadow:none;break-inside:avoid}
+  .section-divider{break-before:page}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#"><div class="logo-icon">☀️</div><div class="logo-text">Ascender <span>Solar</span></div></a>
+  <div class="header-tag">Gerador de Propostas</div>
+</header>
+
+<div class="page">
+<!-- TOP BUTTONS -->
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+  <button class="btn btn-outline btn-sm" onclick="toggleEl('admin-panel')">⚙️ Preços do Kit</button>
+  <button class="btn btn-outline btn-sm" style="border-color:#1D3557;color:#1D3557" onclick="toggleEl('custos-panel')">🧮 Custos e Margem</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" class="card" style="border:2px solid var(--gold)">
+  <div class="admin-banner">TABELA DE PREÇOS — ATUALIZAÇÃO SEMANAL</div>
+  <div style="height:14px"></div>
+  <div class="g2">
+    <div class="field"><label>Ajuste String (R$/kWp) <span class="hint">+/− sobre base · 0=sem ajuste</span></label><input type="number" id="p_string" value="0" step="10" oninput="liveCost()"></div>
+    <div class="field"><label>Ajuste Microinversor (R$/kWp)</label><input type="number" id="p_micro" value="0" step="10" oninput="liveCost()"></div>
+    <div class="field"><label>Data da tabela</label><input type="text" id="p_data" value=""></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn btn-gold" style="max-width:160px" onclick="savePrecos()">💾 Salvar</button>
+    <button class="btn btn-outline btn-sm" onclick="toggleEl('admin-panel')">Fechar</button>
+  </div>
+  <div class="alert alert-info" style="margin-top:10px">ℹ️ Tabela base 2,8–28 kWp já embutida. Use para ajuste global quando o fornecedor mudar os preços.</div>
+</div>
+
+<!-- CUSTOS PANEL -->
+<div id="custos-panel" class="card" style="border:2px solid #1D3557">
+  <div class="admin-banner" style="background:#1D3557;color:#A8D8EA">🧮 CUSTOS E MARGEM — USO INTERNO</div>
+  <div style="height:12px"></div>
+  <div class="g2">
+    <div class="field"><label>Mão de obra (R$/kWp)</label><input type="number" id="c_mdo" value="180" step="5" oninput="liveCost()"></div>
+    <div class="field"><label>Mat. AC por kWp (R$)</label><input type="number" id="c_matac" value="130" step="5" oninput="liveCost()"></div>
+    <div class="field"><label>Mat. AC mínimo (R$)</label><input type="number" id="c_matmin" value="1000" step="100" oninput="liveCost()"></div>
+    <div class="field"><label>Imposto sobre serviços (%)</label><input type="number" id="c_imp" value="9" step="0.5" oninput="liveCost()"></div>
+    <div class="field"><label>Margem — Sistema Necessário (%)</label><input type="number" id="c_margem" value="20" step="0.5" min="0" max="100" oninput="liveCost()"></div>
+    <div class="field"><label>Margem — Telhado Rentável (%) <span class="hint">pode ser diferente da Prop.1</span></label><input type="number" id="c_margem_rent" value="20" step="0.5" min="0" max="100" oninput="liveCost()"></div>
+  </div>
+  <div style="overflow-x:auto"><table class="lct"><thead><tr><th>Item</th><th>Base</th><th>Imp.?</th><th>R$</th></tr></thead><tbody id="live-body"></tbody></table></div>
+  <div class="stat-row" id="live-stats"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn btn-gold" style="max-width:160px" onclick="saveCustos()">💾 Salvar</button>
+    <button class="btn btn-outline btn-sm" onclick="toggleEl('custos-panel')">Fechar</button>
+  </div>
+</div>
+
+<!-- ============ FORMULÁRIO ============ -->
+<div id="form-section">
+<p style="font-size:22px;font-weight:700;color:var(--navy);margin-bottom:4px">Nova Simulação</p>
+<p style="font-size:14px;color:var(--gray-600);margin-bottom:22px">Preencha os dados. O sistema gera automaticamente as propostas do <strong>Sistema Necessário</strong> e do <strong>Telhado Rentável</strong>.</p>
+
+<!-- CARD 1 -->
+<div class="card">
+  <div class="card-title">1 · Instalação e Produto</div>
+  <div class="g2">
+    <div class="field"><label>Local de instalação</label>
+      <div class="tg">
+        <input type="radio" name="inst" id="inst_t" value="telhado" checked onchange="liveCost()"><label for="inst_t">🏠 Telhado</label>
+        <input type="radio" name="inst" id="inst_s" value="solo" onchange="liveCost()"><label for="inst_s">🌱 Solo</label>
+      </div>
+    </div>
+    <div class="field"><label>Produto</label>
+      <div class="tg">
+        <input type="radio" name="prod" id="prod_c" value="conv" checked><label for="prod_c">⚡ Convencional</label>
+        <input type="radio" name="prod" id="prod_r" value="rent"><label for="prod_r">💰 Telhado Rentável</label>
+      </div>
+    </div>
+    <div class="field"><label>Inversor <span class="hint">determinado automaticamente — pode forçar</span></label>
+      <div class="tg">
+        <input type="radio" name="inv" id="inv_a" value="auto" checked onchange="liveCost()"><label for="inv_a">🤖 Auto</label>
+        <input type="radio" name="inv" id="inv_s" value="string" onchange="liveCost()"><label for="inv_s">📦 String</label>
+        <input type="radio" name="inv" id="inv_m" value="micro" onchange="liveCost()"><label for="inv_m">🔲 Micro</label>
+      </div>
+      <div id="inv-info" class="inv-badge" style="display:none"></div>
+    </div>
+    <div class="field"><label>Tipo de módulo</label>
+      <div class="tg">
+        <input type="radio" name="mod" id="mod_620" value="620" checked onchange="recalcTelhados()"><label for="mod_620">⚡ 620Wp<br><span style="font-size:10px;color:var(--gray-600)">1,13×2,38m</span></label>
+        <input type="radio" name="mod" id="mod_700" value="700" onchange="recalcTelhados()"><label for="mod_700">⚡ 700Wp<br><span style="font-size:10px;color:var(--gray-600)">1,30×2,38m</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADEQUAÇÃO TRIFÁSICA — só entra no preço do Telhado Rentável -->
+  <div class="field" style="margin-top:4px">
+    <label>Adequação para trifásico <span class="hint">entra apenas no custo do Telhado Rentável</span></label>
+    <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div class="chk" id="chk-trif" onclick="toggleTrif()" style="flex:none">
+        <input type="checkbox" id="trif-cb" onchange="syncTrif();liveCost()">
+        <span>🔧 Incluir adequação</span>
+      </div>
+      <div id="adq-wrap" style="display:none;flex:1;min-width:200px">
+        <div class="adq-grid">
+          <div><input type="radio" name="adq" id="adq50" value="3500" checked onchange="liveCost()"><label for="adq50">50A<br><strong>R$ 3.500</strong></label></div>
+          <div><input type="radio" name="adq" id="adq80" value="6000" onchange="liveCost()"><label for="adq80">80A<br><strong>R$ 6.000</strong></label></div>
+          <div><input type="radio" name="adq" id="adq100" value="8000" onchange="liveCost()"><label for="adq100">100A<br><strong>R$ 8.000</strong></label></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CARD 2: TELHADOS -->
+<div class="card">
+  <div class="card-title">2 · Telhados</div>
+  <div id="telhados-cont"></div>
+  <button class="btn btn-outline" style="height:36px;font-size:13px;width:100%;margin-top:4px" onclick="addTelhado()">＋ Adicionar Telhado</button>
+  <div class="telhado-total" id="telhado-total"></div>
+  <div class="alert alert-purple" id="micro-force-alert" style="display:none;margin-top:10px">🔲 Com 3+ telhados o sistema usa <strong>microinversor automaticamente</strong>.</div>
+  <div class="alert alert-info" style="margin-top:10px">ℹ️ Fator de aproveitamento desconta sombras, beirais e espaços. 80% é o padrão.</div>
+</div>
+
+<!-- CARD 3: ELÉTRICO -->
+<div class="card">
+  <div class="card-title">3 · Dados Elétricos e Consumo</div>
+  <div class="g2">
+    <div class="field"><label>Padrão existente</label>
+      <div class="tg">
+        <input type="radio" name="padrao" id="p_mono" value="mono" checked><label for="p_mono">1F Mono</label>
+        <input type="radio" name="padrao" id="p_bi" value="bi"><label for="p_bi">2F Bi</label>
+        <input type="radio" name="padrao" id="p_tri" value="tri"><label for="p_tri">3F Tri</label>
+      </div>
+    </div>
+    <div class="field"><label>Consumo médio mensal (kWh)</label><input type="number" id="consumo" placeholder="ex: 850" min="50" oninput="liveCost()"></div>
+    <div class="field"><label>Tarifa (R$/kWh) <span class="hint">com impostos</span></label><input type="number" id="tarifa" placeholder="ex: 0.85" step="0.01"></div>
+    <div class="field"><label>Irradiação — HSP</label>
+      <select id="hsp">
+        <option value="5.5">DF / Brasília — 5,5</option><option value="5.2">Goiás — 5,2</option>
+        <option value="5.0">Minas Gerais — 5,0</option><option value="4.8">São Paulo — 4,8</option>
+        <option value="5.3">Mato Grosso — 5,3</option><option value="5.4">Bahia — 5,4</option>
+        <option value="5.1">Rio de Janeiro — 5,1</option><option value="4.5">Sul — 4,5</option>
+        <option value="5.6">Nordeste — 5,6</option>
+      </select>
+    </div>
+    <div class="field"><label>Compensação</label>
+      <select id="pct">
+        <option value="1.0">100%</option><option value="0.9">90%</option>
+        <option value="0.8">80%</option><option value="1.1">110% (crédito extra)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- CARD 4: CLIENTE -->
+<div class="card">
+  <div class="card-title">4 · Dados do Cliente</div>
+  <div class="g2">
+    <div class="field"><label>Nome do cliente</label><input type="text" id="nome" placeholder="ex: João da Silva"></div>
+    <div class="field"><label>Responsável</label><input type="text" id="resp" placeholder="Seu nome"></div>
+    <div class="field"><label>Cidade / UF</label><input type="text" id="cidade" placeholder="ex: Brasília, DF"></div>
+    <div class="field"><label>Concessionária</label>
+      <select id="conc">
+        <option>Neoenergia Brasília</option><option>Equatorial Goiás</option><option>Energisa MT</option>
+        <option>Energisa MS</option><option>CEMIG</option><option>CPFL</option>
+        <option>Enel SP</option><option>Light RJ</option><option>Outra</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<button class="btn btn-gold" onclick="gerar()">⚡ Gerar Proposta</button>
+</div><!-- /form-section -->
+
+<!-- ============================================================ -->
+<!-- RESULTADO                                                     -->
+<!-- ============================================================ -->
+<div id="resultado">
+
+<div class="result-hero">
+  <div class="hero-label">Proposta · <span id="r-data"></span></div>
+  <div class="hero-title" id="r-titulo">Sistema Fotovoltaico</div>
+  <div class="hero-sub" id="r-sub"></div>
+</div>
+
+<!-- ALERTAS -->
+<div id="r-alert-telhado" class="alert" style="display:none;margin-bottom:14px"></div>
+<div id="r-alert-trif" class="alert alert-warn" style="display:none;margin-bottom:14px"></div>
+<div id="r-alert-micro" class="alert alert-purple" style="display:none;margin-bottom:14px"></div>
+
+<!-- ── PROPOSTA 1: SISTEMA NECESSÁRIO ── -->
+<div class="card">
+  <div class="card-title">⚡ Proposta 1 — Sistema Necessário (pelo consumo)</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Potência</div><div class="kpi-val" id="n-kwp">—</div><div class="kpi-unit">kWp</div></div>
+    <div class="kpi"><div class="kpi-label">Módulos</div><div class="kpi-val" id="n-mod">—</div><div class="kpi-unit" id="n-mod-unit">painéis</div></div>
+    <div class="kpi"><div class="kpi-label">Geração / mês</div><div class="kpi-val" id="n-ger">—</div><div class="kpi-unit">kWh</div></div>
+    <div class="kpi green"><div class="kpi-label">Geração Anual Média</div><div class="kpi-val" id="n-ger-anual">—</div><div class="kpi-unit">kWh / ano</div></div>
+    <div class="kpi green"><div class="kpi-label">Inversores</div><div class="kpi-val" id="n-inv">—</div><div class="kpi-unit" id="n-disj">—</div></div>
+    <div class="kpi gold"><div class="kpi-label">Preço Final</div><div class="kpi-val" id="n-preco">—</div><div class="kpi-unit" id="n-kwp-preco">—</div></div>
+    <div class="kpi"><div class="kpi-label">Margem</div><div class="kpi-val" id="n-margem-val">—</div><div class="kpi-unit" id="n-margem-pct">—</div></div>
+  </div>
+  <div style="overflow-x:auto"><table class="mat-table"><thead><tr><th>Item</th><th>Base</th><th>Imp.</th><th>R$</th></tr></thead><tbody id="n-mat"></tbody></table></div>
+  <div class="g2" style="margin-top:16px">
+    <div style="background:var(--gold-pale);border-radius:8px;padding:14px;border:1px solid #E8C96B">
+      <div style="font-size:11px;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Payback Simples</div>
+      <div style="font-size:26px;font-weight:700;font-family:'DM Mono',monospace;color:var(--navy)" id="n-payback">—</div>
+      <div style="font-size:12px;color:var(--gray-600);margin-top:4px" id="n-payback-sub">—</div>
+    </div>
+    <div style="background:var(--green-bg);border-radius:8px;padding:14px;border:1px solid #A8D5B8">
+      <div style="font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Economia Mensal</div>
+      <div style="font-size:26px;font-weight:700;font-family:'DM Mono',monospace;color:var(--green)" id="n-econ">—</div>
+      <div style="font-size:12px;color:var(--gray-600);margin-top:4px">TIR: <span id="n-tir">—</span> · 25 anos: <span id="n-econ25">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- GRÁFICO 1 -->
+<div class="card">
+  <div class="card-title">📈 Retorno do Investimento — Sistema Necessário</div>
+  <div class="chart-wrap"><canvas id="chart-nec"></canvas></div>
+</div>
+
+<hr class="section-divider">
+
+<!-- ── PROPOSTA 2: TELHADO RENTÁVEL ── -->
+<div id="rentavel-section">
+<div class="card" style="border:2px solid var(--purple)">
+  <div class="card-title" style="color:var(--purple)">💰 Proposta 2 — Telhado Rentável (todo o telhado disponível)</div>
+  <div class="kpi-row">
+    <div class="kpi purple"><div class="kpi-label">Potência Total</div><div class="kpi-val" id="r-kwp">—</div><div class="kpi-unit">kWp</div></div>
+    <div class="kpi purple"><div class="kpi-label">Total Módulos</div><div class="kpi-val" id="r-mod">—</div><div class="kpi-unit">painéis</div></div>
+    <div class="kpi purple"><div class="kpi-label">Geração Total / mês</div><div class="kpi-val" id="r-ger">—</div><div class="kpi-unit">kWh</div></div>
+    <div class="kpi purple"><div class="kpi-label">Geração Anual Média</div><div class="kpi-val" id="r-ger-anual">—</div><div class="kpi-unit">kWh / ano</div></div>
+    <div class="kpi purple"><div class="kpi-label">Excedente / mês</div><div class="kpi-val" id="r-exc">—</div><div class="kpi-unit">kWh além do consumo</div></div>
+    <div class="kpi purple"><div class="kpi-label">Crédito Excedente</div><div class="kpi-val" id="r-cred">—</div><div class="kpi-unit">R$/mês @ R$0,40/kWh</div></div>
+    <div class="kpi" style="border-left-color:var(--purple)"><div class="kpi-label">Preço Final (c/ adequação)</div><div class="kpi-val" id="r-preco">—</div><div class="kpi-unit" id="r-kwp-preco">—</div></div>
+    <div class="kpi" style="border-left-color:var(--purple)"><div class="kpi-label">Margem</div><div class="kpi-val" id="r-margem-val">—</div><div class="kpi-unit" id="r-margem-pct">—</div></div>
+    <div class="kpi" style="border-left-color:var(--purple)"><div class="kpi-label">Investimento Extra vs. Nec.</div><div class="kpi-val" id="r-delta">—</div><div class="kpi-unit">a mais que Proposta 1</div></div>
+  </div>
+  <div style="overflow-x:auto"><table class="mat-table"><thead><tr><th>Item</th><th>Base</th><th>Imp.</th><th>R$</th></tr></thead><tbody id="r-mat"></tbody></table></div>
+  <div class="g2" style="margin-top:16px">
+    <div style="background:#F5F3FF;border-radius:8px;padding:14px;border:1px solid #DDD6FE">
+      <div style="font-size:11px;font-weight:600;color:var(--purple);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Payback Telhado Rentável</div>
+      <div style="font-size:26px;font-weight:700;font-family:'DM Mono',monospace;color:var(--navy)" id="r-payback">—</div>
+      <div style="font-size:12px;color:var(--gray-600);margin-top:4px" id="r-payback-sub">—</div>
+    </div>
+    <div style="background:var(--green-bg);border-radius:8px;padding:14px;border:1px solid #A8D5B8">
+      <div style="font-size:11px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Receita Mensal Total</div>
+      <div style="font-size:26px;font-weight:700;font-family:'DM Mono',monospace;color:var(--green)" id="r-receita">—</div>
+      <div style="font-size:12px;color:var(--gray-600);margin-top:4px">TIR: <span id="r-tir">—</span> · 25 anos: <span id="r-econ25">—</span></div>
+    </div>
+  </div>
+  <div class="alert alert-purple" style="margin-top:12px">💡 O cliente instala o sistema completo do telhado, compensando 100% do consumo e injetando o excedente na rede com crédito de energia.</div>
+</div>
+
+<!-- GRÁFICO 2 -->
+<div class="card">
+  <div class="card-title">📈 Retorno do Investimento — Telhado Rentável</div>
+  <div class="chart-wrap"><canvas id="chart-rent"></canvas></div>
+</div>
+</div><!-- /rentavel-section -->
+
+<!-- GERAÇÃO MENSAL -->
+<div class="card">
+  <div class="card-title">☀️ Geração Mensal Estimada</div>
+  <div class="chart-wrap"><canvas id="chart-ger"></canvas></div>
+</div>
+
+<!-- CONFIG / OBS -->
+<div class="card">
+  <div class="card-title">Configuração do Projeto</div>
+  <div id="config-tags" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px"></div>
+  <div id="obs" style="font-size:12px;color:var(--gray-600);line-height:1.6"></div>
+</div>
+
+<div class="actions">
+  <button class="btn btn-print" onclick="window.print()">🖨️ Imprimir / PDF</button>
+  <button class="btn btn-excel" onclick="exportExcel()">📊 Exportar Excel</button>
+  <button class="btn btn-outline" onclick="novaSim()">↩ Nova Simulação</button>
+</div>
+</div><!-- /resultado -->
+</div><!-- /page -->
+
+<script>
+// ================================================================
+// CONSTANTES
+// ================================================================
+const PR   = 0.79;       // Performance Ratio
+const SEG  = 0.95;       // margem de segurança (−5%)
+const DEG  = 0.007;      // degradação anual
+const REA  = 0.08;       // reajuste tarifário
+const CO2F = 0.29;       // kg CO2 / kWh
+const TEXC = 0.40;       // R$/kWh excedente telhado rentável
+const MODS = { '620':{wp:620,l:1.13,c:2.38,label:'620Wp (1,13×2,38m)'}, '700':{wp:700,l:1.30,c:2.38,label:'700Wp (1,30×2,38m)'} };
+const ADQ  = {'3500':3500,'6000':6000,'8000':8000};
+const KIT  = [
+  [ 2.8,1655.88,1475.86,false],[ 5.6,1566.62,1475.86,false],[ 8.4,1561.34,1475.86,false],
+  [11.2,1568.71,1432.76,false],[14.0,1576.08,1389.65,false],[16.8,1569.12,1397.42,true ],
+  [19.6,1562.16,1405.18,true ],[22.4,1555.20,1412.95,true ],[25.2,1555.20,1398.76,true ],
+  [28.0,1555.20,1384.56,true ]
+];
+
+// ================================================================
+// ESTADO
+// ================================================================
+let PR_STATE = {ajS:0,ajM:0,data:''};
+let CS_STATE = {mdo:180,matac:130,matmin:1000,imp:9,margem:20};
+let telhados=[], tc=0;
+let charts={nec:null,rent:null,ger:null};
+let LAST=null;
+
+// ================================================================
+// INIT
+// ================================================================
+function init(){
+  const sp=localStorage.getItem('asc_p'); if(sp) PR_STATE={...PR_STATE,...JSON.parse(sp)};
+  const sc=localStorage.getItem('asc_c'); if(sc) CS_STATE={...CS_STATE,...JSON.parse(sc)};
+  fEl('p_string').value=PR_STATE.ajS; fEl('p_micro').value=PR_STATE.ajM; fEl('p_data').value=PR_STATE.data||today();
+  fEl('c_mdo').value=CS_STATE.mdo; fEl('c_matac').value=CS_STATE.matac; fEl('c_matmin').value=CS_STATE.matmin;
+  fEl('c_imp').value=CS_STATE.imp; fEl('c_margem').value=CS_STATE.margem;
+  fEl('c_margem_rent').value=CS_STATE.margem_rent||CS_STATE.margem;
+  addTelhado(); addTelhado();
+  liveCost();
+}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function fEl(id){return document.getElementById(id);}
+function fmt(v){return 'R$ '+(Math.round(v)||0).toLocaleString('pt-BR');}
+function fmtN(v){return (Math.round(v)||0).toLocaleString('pt-BR');}
+function today(){return new Date().toLocaleDateString('pt-BR');}
+function toggleEl(id){const e=fEl(id);e.style.display=e.style.display==='block'?'none':'block';}
+
+function getKit(kwp){ for(const r of KIT){if(kwp<=r[0])return r;} return KIT[KIT.length-1]; }
+function kitPreco(kwp,inv,solo){
+  const r=getKit(kwp); const b=inv==='micro'?r[1]:r[2];
+  const aj=inv==='micro'?PR_STATE.ajM:PR_STATE.ajS;
+  return (solo?b-150:b)+aj;
+}
+function kitTrif(kwp){return getKit(kwp)[3];}
+
+function getMod(){const s=document.querySelector('input[name=mod]:checked');return MODS[s?s.value:'620'];}
+function getInvSel(){return document.querySelector('input[name=inv]:checked')?.value||'auto';}
+function isSolo(){return document.querySelector('input[name=inst]:checked')?.value==='solo';}
+function trifCB(){return fEl('trif-cb').checked;}
+function adqVal(){if(!trifCB())return 0; const s=document.querySelector('input[name=adq]:checked');return s?+s.value:3500;}
+
+function resolveInv(kwp){
+  const nT=document.querySelectorAll('.telhado-block').length;
+  if(nT>2) return 'micro';
+  const m=getInvSel(); if(m==='micro') return 'micro'; if(m==='string') return 'string';
+  return 'string'; // automático padrão
+}
+
+function calcDisj(kwp,inv){
+  if(inv==='micro'){
+    const n=Math.ceil(kwp/2.5); const kw=n*2.5;
+    const A=Math.ceil((kw*1000)/(220*0.9));
+    return {n, kw, A, label:`${n}× micro 2,5kW`, disj:`Disj. ${A}A`};
+  } else {
+    let kw,desc;
+    if(kwp<=15){kw=10;desc='Inv. 10kW (≤15kWp)';}
+    else if(kwp<=22.5){kw=15;desc='Inv. 15kW tri (≤22,5kWp)';}
+    else{kw=Math.ceil(kwp/1.5);desc=`Inv. ${kw}kW`;}
+    const A=Math.ceil((kw*1000)/(Math.sqrt(3)*220*0.9));
+    return {n:1,kw,A,label:desc,disj:`Disj. ${A}A`};
+  }
+}
+
+function readCustos(){
+  return {
+    mdo:+fEl('c_mdo').value||CS_STATE.mdo,
+    matac:+fEl('c_matac').value||CS_STATE.matac,
+    matmin:+fEl('c_matmin').value||CS_STATE.matmin,
+    imp:+fEl('c_imp').value||CS_STATE.imp,
+    margem:+fEl('c_margem').value||CS_STATE.margem,
+    margem_rent:+fEl('c_margem_rent').value||CS_STATE.margem_rent||CS_STATE.margem
+  };
+}
+
+// ================================================================
+// PRECIFICAÇÃO
+// ================================================================
+function calcCusto(kwp, inv, solo, nMod, comAdq, margemOverride){
+  const c=readCustos();
+  const adq = comAdq ? adqVal() : 0;
+  const pk  = kitPreco(kwp, inv, solo);
+  const kit = kwp * pk;
+  const str = solo ? nMod*150 : 0;
+  const mdo = kwp * c.mdo;
+  const mac = Math.max(c.matmin, kwp*c.matac);
+  const baseImp = mdo + mac + adq + str;
+  const imp  = baseImp * (c.imp/100);
+  const total= kit + mdo + mac + adq + str + imp;
+  const pctMarg = margemOverride !== undefined ? margemOverride :
+                  (comAdq ? c.margem_rent : c.margem);
+  const marg = total * (pctMarg/100);
+  const final= total + marg;
+  const mpct = marg/final*100;
+  return {kit,str,mdo,mac,adq,baseImp,imp,total,marg,final,mpct,pk,
+          kwp_preco:final/kwp, ger25:0, pctMarg};
+}
+// ================================================================
+// LIVE COST (painel interno)
+// ================================================================
+function liveCost(){
+  const consumo=+fEl('consumo').value||0;
+  const hsp=+fEl('hsp').value||5.5;
+  const pct=+fEl('pct').value||1.0;
+  const mod=getMod();
+  const solo=isSolo();
+  let kwp=5,nMod=0;
+  if(consumo>0){
+    const gpk=hsp*PR*30*SEG;
+    nMod=Math.ceil((consumo*pct*1000/mod.wp)/gpk);
+    kwp=(nMod*mod.wp)/1000;
+  }
+  const inv=resolveInv(kwp);
+  const d=calcDisj(kwp,inv);
+  // show inv badge
+  const ib=fEl('inv-info');
+  if(kwp>0){ib.style.display='inline-flex';ib.className='inv-badge '+(inv==='micro'?'micro':'string');ib.textContent=(inv==='micro'?'🔲 ':'📦 ')+d.label+' — '+d.disj;}
+  else{ib.style.display='none';}
+  // micro force alert
+  const nT=document.querySelectorAll('.telhado-block').length;
+  fEl('micro-force-alert').style.display=nT>2?'flex':'none';
+  const r=calcCusto(kwp,inv,solo,nMod,false);
+  const c=readCustos();
+  const ml=c.matac*kwp<c.matmin?`Mín. R$ ${fmtN(c.matmin)}`:`${kwp.toFixed(2)}kWp×R$${c.matac}`;
+  let rows=[
+    {it:`Kit FV (${inv==='micro'?'Micro':'String'})${solo?' −R$150/kWp':''}`,b:`${kwp.toFixed(2)}kWp×R$${fmtN(r.pk)}/kWp`,imp:false,v:r.kit},
+    {it:'Mão de Obra',b:`${kwp.toFixed(2)}kWp×R$${c.mdo}`,imp:true,v:r.mdo},
+    {it:'Materiais AC',b:ml,imp:true,v:r.mac},
+  ];
+  if(solo) rows.push({it:'Estrutura Solo +R$150/mod',b:`${nMod}mod×R$150`,imp:true,v:r.str});
+  rows.push({it:`Impostos (${c.imp}%)`,b:`Base:R$${fmtN(r.baseImp)}`,imp:false,v:r.imp});
+  fEl('live-body').innerHTML=rows.map(rw=>`<tr><td>${rw.it}</td><td style="font-size:11px;color:var(--gray-600)">${rw.b}</td><td><span class="badge ${rw.imp?'sim':'nao'}">${rw.imp?'Sim':'Não'}</span></td><td>${fmt(rw.v)}</td></tr>`).join('')
+    +`<tr class="ls"><td colspan="3">CUSTO TOTAL</td><td>${fmt(r.total)}</td></tr>`
+    +`<tr class="lm"><td colspan="3">Margem (${c.margem}%)</td><td>${fmt(r.marg)}</td></tr>`
+    +`<tr class="lf"><td colspan="3">PREÇO FINAL</td><td>${fmt(r.final)}</td></tr>`;
+  fEl('live-stats').innerHTML=`<span>kWp: <strong>${kwp.toFixed(2)}</strong></span><span>Inversor: <strong>${inv}</strong></span><span>Custo: <strong>${fmt(r.total)}</strong></span><span>Margem P1: ${c.margem}% / TR: ${c.margem_rent||c.margem}%</span><span>Preço P1: <strong>${fmt(r.final)}</strong></span>`;
+}
+
+// ================================================================
+// SAVE
+// ================================================================
+function savePrecos(){
+  PR_STATE.ajS=+fEl('p_string').value; PR_STATE.ajM=+fEl('p_micro').value; PR_STATE.data=fEl('p_data').value;
+  localStorage.setItem('asc_p',JSON.stringify(PR_STATE));
+  alert('✅ Preços salvos!'); toggleEl('admin-panel'); liveCost();
+}
+function saveCustos(){
+  const c=readCustos(); CS_STATE={...c};
+  localStorage.setItem('asc_c',JSON.stringify(CS_STATE));
+  alert('✅ Custos salvos!'); toggleEl('custos-panel'); liveCost();
+}
+
+// ================================================================
+// ADEQUAÇÃO
+// ================================================================
+function toggleTrif(){fEl('trif-cb').checked=!fEl('trif-cb').checked;syncTrif();liveCost();}
+function syncTrif(){
+  const on=fEl('trif-cb').checked;
+  fEl('chk-trif').classList.toggle('on',on);
+  fEl('adq-wrap').style.display=on?'block':'none';
+}
+
+// ================================================================
+// TELHADOS
+// ================================================================
+function addTelhado(){
+  tc++; telhados.push({id:tc});
+  renderTelhados();
+}
+function removeTelhado(id){
+  if(telhados.length<=1){alert('Mínimo 1 telhado.');return;}
+  telhados=telhados.filter(t=>t.id!==id); renderTelhados(); recalcTelhados();
+}
+function renderTelhados(){
+  const nT=telhados.length;
+  fEl('telhados-cont').innerHTML=telhados.map((t,i)=>`
+    <div class="telhado-block" id="tb_${t.id}">
+      ${nT>1?`<button class="btn-remove" onclick="removeTelhado(${t.id})">×</button>`:''}
+      <div class="telhado-block-title">🏠 Telhado ${i+1}</div>
+      <div class="g3">
+        <div class="field" style="margin-bottom:0"><label>Largura (m)</label><input type="number" id="tl_${t.id}" placeholder="6.0" step="0.1" min="0" oninput="recalcTelhados()"></div>
+        <div class="field" style="margin-bottom:0"><label>Comprimento (m)</label><input type="number" id="tc_${t.id}" placeholder="10.0" step="0.1" min="0" oninput="recalcTelhados()"></div>
+        <div class="field" style="margin-bottom:0"><label>Aproveit. (%)</label><input type="number" id="tf_${t.id}" value="80" step="1" min="10" max="100" oninput="recalcTelhados()"></div>
+      </div>
+      <div class="tblk-result" id="tr_${t.id}"></div>
+    </div>`).join('');
+  fEl('micro-force-alert').style.display=nT>2?'flex':'none';
+  liveCost();
+}
+function calcMod(l,c,f,mod){
+  const np=Math.floor(l/mod.l)*Math.floor(c/mod.c);
+  const nl=Math.floor(l/mod.c)*Math.floor(c/mod.l);
+  const nm=Math.max(np,nl); const or=np>=nl?'Retrato':'Paisagem';
+  const nf=Math.floor(nm*(f/100));
+  return {nf, pot:(nf*mod.wp)/1000, area:nf*mod.l*mod.c, pct:nf*mod.l*mod.c/(l*c)*100, or};
+}
+function recalcTelhados(){
+  const mod=getMod(); let tmM=0,tmK=0;
+  for(const t of telhados){
+    const l=+fEl(`tl_${t.id}`)?.value||0, c=+fEl(`tc_${t.id}`)?.value||0, f=+fEl(`tf_${t.id}`)?.value||80;
+    const el=fEl(`tr_${t.id}`); if(!el)continue;
+    if(l>0&&c>0){
+      const r=calcMod(l,c,f,mod); tmM+=r.nf; tmK+=r.pot;
+      el.className='tblk-result on';
+      el.innerHTML=`
+        <div class="trow"><span style="color:var(--gray-600)">Orientação</span><span class="tv">${r.or}</span></div>
+        <div class="trow"><span style="color:var(--gray-600)">Módulos (fator ${f}%)</span><span class="tv ok">${r.nf} módulos</span></div>
+        <div class="trow"><span style="color:var(--gray-600)">Potência</span><span class="tv ok">${r.pot.toFixed(2).replace('.',',')} kWp</span></div>
+        <div class="trow"><span style="color:var(--gray-600)">Área ocupada</span><span class="tv">${r.area.toFixed(1).replace('.',',')} m² (${r.pct.toFixed(0)}%)</span></div>`;
+    } else {el.className='tblk-result';el.innerHTML='';}
+  }
+  const tot=fEl('telhado-total');
+  if(tmM>0){
+    tot.className='telhado-total on';
+    tot.innerHTML=`<div style="font-weight:600;margin-bottom:8px;color:var(--gold-light)">📊 Total — ${mod.label}</div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap">
+      <div><div style="font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px">Módulos</div><div style="font-size:22px;font-weight:700;font-family:'DM Mono',monospace">${tmM}</div></div>
+      <div><div style="font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px">Potência</div><div style="font-size:22px;font-weight:700;font-family:'DM Mono',monospace">${tmK.toFixed(2).replace('.',',')} kWp</div></div>
+    </div>`;
+  } else {tot.className='telhado-total';}
+  liveCost();
+}
+function getTelhadoTotal(){
+  const mod=getMod(); let m=0,k=0;
+  for(const t of telhados){
+    const l=+fEl(`tl_${t.id}`)?.value||0, c=+fEl(`tc_${t.id}`)?.value||0, f=+fEl(`tf_${t.id}`)?.value||80;
+    if(l>0&&c>0){const r=calcMod(l,c,f,mod);m+=r.nf;k+=r.pot;}
+  }
+  return {m,k};
+}
+
+// ================================================================
+// GERAR PROPOSTA
+// ================================================================
+function gerar(){
+  const consumo=+fEl('consumo').value;
+  const tarifa =+fEl('tarifa').value;
+  const hsp    =+fEl('hsp').value;
+  const pct    =+fEl('pct').value;
+  const nome   = fEl('nome').value||'Cliente';
+  const resp   = fEl('resp').value||'';
+  const cidade = fEl('cidade').value||'';
+  const conc   = fEl('conc').value;
+  const mod    = getMod();
+  const solo   = isSolo();
+  const padrao = document.querySelector('input[name=padrao]:checked').value;
+  const prod   = document.querySelector('input[name=prod]:checked').value;
+
+  if(!consumo||!tarifa){alert('Preencha o consumo e a tarifa.');return;}
+
+  // ── DIMENSIONAMENTO ──
+  const gpk     = hsp*PR*30;                          // kWh/kWp/mês bruto
+  const gpk_seg = gpk * SEG;                          // −5% margem segurança
+  const nNec= Math.ceil((consumo*pct*1000/mod.wp)/gpk_seg);  // módulos necessários
+  const kNec= (nNec*mod.wp)/1000;                    // kWp necessário
+  const gNec= kNec*gpk_seg;                          // geração/mês (c/ −5%)
+
+  // Telhado total
+  const {m:mTot, k:kTot} = getTelhadoTotal();
+  const temTelhado = mTot>0 && kTot>0;
+  const gTot= kTot*gpk_seg;
+  const exc = Math.max(0, gTot - consumo);            // excedente mensal kWh
+  const cred= exc*TEXC;                               // crédito R$/mês
+
+  // ── INVERSOR ──
+  const inv = resolveInv(kNec);
+  const dNec= calcDisj(kNec, inv);
+  const dRent= temTelhado ? calcDisj(kTot, inv) : dNec;
+
+  // ── CUSTO SISTEMA NECESSÁRIO (SEM adequação trifásica) ──
+  const cN = calcCusto(kNec, inv, solo, nNec, false);
+
+  // ── CUSTO TELHADO RENTÁVEL (COM adequação trifásica se marcado) ──
+  const cR = temTelhado ? calcCusto(kTot, inv, solo, mTot, true) : null;
+
+  // ── FINANCEIRO NECESSÁRIO ──
+  const econN    = gNec*tarifa;
+  const pbN      = (cN.final/econN)/12;
+  let e25N=0; for(let i=0;i<25;i++) e25N+=gNec*12*tarifa*Math.pow(1+REA,i)*Math.pow(1-DEG,i);
+  const g25N     = gNec*12*25*(1-DEG);
+  const pKwhN    = cN.final/g25N;
+  const tirN     = calcTIR(cN.final,gNec*12,tarifa,25);
+  const co2N     = g25N*CO2F/1000;
+
+  // ── FINANCEIRO RENTÁVEL ──
+  let econR=0,pbR=0,e25R=0,tirR=0,co2R=0;
+  if(cR){
+    const receitaR = gNec*tarifa + cred;              // compensação + excedente
+    pbR  = (cR.final/receitaR)/12;
+    econR= receitaR;
+    for(let i=0;i<25;i++) e25R+=(gNec*12*tarifa+cred*12)*Math.pow(1+REA,i)*Math.pow(1-DEG,i);
+    tirR = calcTIR(cR.final,(gNec*12*tarifa+cred*12)/tarifa,tarifa,25);
+    co2R = (kTot*gpk*12*25*(1-DEG))*CO2F/1000;
+  }
+
+  // ── PREENCHE HEADER ──
+  fEl('r-data').textContent  = `${today()} · ${conc}`;
+  fEl('r-titulo').textContent= `Sistema Fotovoltaico — ${nome}`;
+  fEl('r-sub').textContent   = `${cidade?cidade+' · ':''}Responsável: ${resp||'Ascender Solar'} · Tabela ${PR_STATE.data||today()}`;
+
+  // ── ALERTAS ──
+  const atT=fEl('r-alert-telhado');
+  if(temTelhado){
+    atT.style.display='flex';
+    atT.className=mTot>=nNec?'alert alert-ok':'alert alert-warn';
+    atT.innerHTML=mTot>=nNec
+      ?`✅ Telhado suficiente: ${mTot} módulos disponíveis (${kTot.toFixed(2)} kWp) para o sistema de ${nNec} módulos.`
+      :`⚠️ Telhado disponível (${mTot} módulos / ${kTot.toFixed(2)} kWp) é menor que o necessário (${nNec} módulos / ${kNec.toFixed(2)} kWp).`;
+  } else {atT.style.display='none';}
+
+  const atTr=fEl('r-alert-trif');
+  if(kitTrif(kNec)){
+    atTr.style.display='flex';
+    atTr.innerHTML='⚡ Sistema acima de 14 kWp — <strong>padrão trifásico obrigatório</strong>.';
+  } else {atTr.style.display='none';}
+
+  const atM=fEl('r-alert-micro');
+  if(document.querySelectorAll('.telhado-block').length>2){
+    atM.style.display='flex';atM.innerHTML='🔲 3+ telhados detectados → <strong>microinversor selecionado automaticamente</strong>.';
+  } else {atM.style.display='none';}
+
+  // ── PROPOSTA 1 — NECESSÁRIO ──
+  fEl('n-kwp').textContent  = kNec.toFixed(2).replace('.',',');
+  fEl('n-mod').textContent  = nNec;
+  fEl('n-mod-unit').textContent = `painéis (${mod.wp}Wp)`;
+  fEl('n-ger').textContent  = Math.round(gNec).toLocaleString('pt-BR');
+  fEl('n-ger-anual').textContent = Math.round(gNec*12*0.95).toLocaleString('pt-BR');
+  fEl('n-inv').textContent  = inv==='micro'?`${dNec.n}× micro`:`${dNec.label}`;
+  fEl('n-disj').textContent = dNec.disj;
+  fEl('n-preco').textContent= fmt(cN.final);
+  fEl('n-kwp-preco').textContent= `${fmt(cN.kwp_preco)}/kWp`;
+  fEl('n-margem-val').textContent= fmt(cN.marg);
+  fEl('n-margem-pct').textContent= `${cN.mpct.toFixed(1)}% do preço final`;
+  fEl('n-payback').textContent= `${pbN.toFixed(1).replace('.',',')} anos`;
+  fEl('n-payback-sub').textContent= `Economia mensal: ${fmt(econN)}`;
+  fEl('n-econ').textContent = fmt(econN);
+  fEl('n-tir').textContent  = `${tirN.toFixed(1)}% a.a.`;
+  fEl('n-econ25').textContent= fmt(e25N);
+  fEl('n-mat').innerHTML    = buildMat(kNec,inv,solo,nNec,false,mod,cN);
+
+  // ── PROPOSTA 2 — RENTÁVEL ──
+  const rsec=fEl('rentavel-section');
+  if(temTelhado && cR){
+    rsec.style.display='block';
+    fEl('r-kwp').textContent  = kTot.toFixed(2).replace('.',',');
+    fEl('r-mod').textContent  = mTot;
+    fEl('r-ger').textContent  = Math.round(gTot).toLocaleString('pt-BR');
+    fEl('r-exc').textContent  = Math.round(exc).toLocaleString('pt-BR');
+    fEl('r-cred').textContent = fmt(cred);
+    fEl('r-preco').textContent= fmt(cR.final);
+    fEl('r-kwp-preco').textContent= `${fmt(cR.kwp_preco)}/kWp`;
+    fEl('r-margem-val').textContent= fmt(cR.marg);
+    fEl('r-margem-pct').textContent= `${cR.mpct.toFixed(1)}% do preço final`;
+    fEl('r-delta').textContent= fmt(cR.final-cN.final);
+    fEl('r-payback').textContent= `${pbR.toFixed(1).replace('.',',')} anos`;
+    fEl('r-payback-sub').innerHTML= `Receita mensal: ${fmt(econR)}<br>Investimento: ${fmt(cR.final)} (${fmt(cR.final-cN.final)} a mais que Prop. 1)`;
+    fEl('r-receita').textContent= fmt(econR);
+    fEl('r-tir').textContent  = `${tirR.toFixed(1)}% a.a.`;
+    fEl('r-econ25').textContent= fmt(e25R);
+    fEl('r-mat').innerHTML    = buildMat(kTot,inv,solo,mTot,true,mod,cR);
+  } else {rsec.style.display='none';}
+
+  // ── TAGS ──
+  const c=readCustos();
+  const tags=[
+    solo?'<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#E8F0FD;color:#2856C8;text-transform:uppercase">🌱 Solo</span>'
+        :'<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#FFF0E8;color:#C25E10;text-transform:uppercase">🏠 Telhado</span>',
+    `<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#EFF6FF;color:#1E40AF;text-transform:uppercase">${inv==='micro'?'🔲 Microinversor':'📦 Inversor String'}</span>`,
+    `<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#FFF8E7;color:#92600A;text-transform:uppercase">⚡ ${mod.wp}Wp</span>`,
+    padrao==='mono'?'<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F5E8FF;color:#7B2DC2;text-transform:uppercase">1F Monofásico</span>'
+    :padrao==='bi'?'<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#E8F5EE;color:#1A7A4A;text-transform:uppercase">2F Bifásico</span>'
+    :'<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#FFF8E7;color:#92600A;text-transform:uppercase">3F Trifásico</span>',
+    trifCB()?`<span style="display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#F5F3FF;color:var(--purple);text-transform:uppercase">🔧 Adequação (TR)</span>`:'',
+  ].filter(Boolean);
+  fEl('config-tags').innerHTML=tags.join('');
+  fEl('obs').textContent=[
+    `Consumo: ${consumo.toLocaleString('pt-BR')} kWh/mês · HSP: ${hsp} · PR: ${(PR*100).toFixed(0)}% (−5% seg.).`,
+    `Módulo: ${mod.label} · Sistema necessário: ${nNec} un. → ${kNec.toFixed(2)} kWp · Geração: ${Math.round(gNec).toLocaleString('pt-BR')} kWh/mês.`,
+    temTelhado?`Telhado: ${mTot} módulos disponíveis → ${kTot.toFixed(2)} kWp · Excedente: ${Math.round(exc).toLocaleString('pt-BR')} kWh/mês.`:'Dimensões do telhado não informadas — Proposta 2 não gerada.',
+    `Margem: ${c.margem}% · Impostos: ${c.imp}% sobre serviços · Kit sem imposto.`,
+    trifCB()?`Adequação trifásica incluída no Telhado Rentável: R$ ${fmtN(adqVal())}.`:'',
+  ].filter(Boolean).join(' ');
+
+  // ── GRÁFICOS ──
+  buildCharts(kNec,gNec,tarifa,cN.final,kTot,gTot,cR?.final||0,temTelhado);
+
+  // SAVE FOR EXPORT
+  const gerAnualNec=Math.round(gNec*12*0.95); const gerAnualRent=mTot>0?Math.round(gTot*12*0.95):0;
+  LAST={consumo,tarifa,hsp,kNec,nNec,gNec,kTot,mTot,gTot,exc,cred,cN,cR,
+    econN,econR,pbN,pbR,e25N,e25R,tirN,tirR,co2N,co2R,pKwhN,
+    nome,resp,cidade,conc,inv,solo,mod,padrao,trifCB:trifCB(),adqV:adqVal(),c:readCustos(),gerAnualNec,gerAnualRent};
+
+  fEl('form-section').style.display='none';
+  fEl('resultado').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── BUILD MAT TABLE ──
+function buildMat(kwp,inv,solo,nMod,comAdq,mod,r){
+  const c=readCustos();
+  const ml=kwp*c.matac<c.matmin?'Mínimo absoluto':`${kwp.toFixed(2)}kWp×R$${c.matac}`;
+  const adqLbl=comAdq&&trifCB()?`Adequação Trifásica (${document.querySelector('input[name=adq]:checked')?.value||'3500'==='3500'?'50A':document.querySelector('input[name=adq]:checked')?.value==='6000'?'80A':'100A'})`:null;
+  let rows=[
+    {it:`Kit FV ${inv==='micro'?'Micro':'String'} ${mod.wp}Wp×${nMod}un.${solo?' −R$150/kWp':''}`,b:`${kwp.toFixed(2)}kWp×R$${fmtN(r.pk)}/kWp`,imp:'Não',v:r.kit},
+    {it:'Mão de Obra',b:`${kwp.toFixed(2)}kWp×R$${c.mdo}`,imp:'Sim',v:r.mdo},
+    {it:'Materiais AC',b:ml,imp:'Sim',v:r.mac},
+  ];
+  if(solo) rows.push({it:'Estrutura Solo',b:`${nMod}mod×R$150`,imp:'Sim',v:r.str});
+  if(comAdq&&trifCB()&&adqLbl) rows.push({it:adqLbl,b:'Valor fixo',imp:'Sim',v:r.adq});
+  rows.push({it:`Impostos (${c.imp}%)`,b:`Base: ${fmt(r.baseImp)}`,imp:'—',v:r.imp});
+  rows.push({it:'<strong>CUSTO TOTAL</strong>',b:'',imp:'',v:r.total});
+  rows.push({it:`<strong>Margem (${r.pctMarg!==undefined?r.pctMarg:c.margem}%)</strong>`,b:'sobre custo total',imp:'',v:r.marg});
+  rows.push({it:'<strong>PREÇO FINAL</strong>',b:'',imp:'',v:r.final});
+  const isRent=comAdq;
+  return rows.map((rw,i)=>{
+    const last=i>=rows.length-3;
+    let cls=''; if(i===rows.length-3) cls='tr-sum'; else if(i===rows.length-2) cls='tr-margin'; else if(i===rows.length-1) cls=isRent?'tr-final-r':'tr-final';
+    const bd=rw.imp&&rw.imp!=='—'&&rw.imp!==''?`<span class="badge ${rw.imp==='Sim'?'sim':'nao'}">${rw.imp}</span>`:rw.imp==='—'?'—':'';
+    return `<tr${cls?' class="'+cls+'"':''}><td>${rw.it}</td><td style="font-size:11px;color:var(--gray-600)">${rw.b}</td><td>${bd}</td><td>${fmt(rw.v)}</td></tr>`;
+  }).join('');
+}
+
+// ── GRÁFICOS ──
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const FMES=[1.05,1.0,0.98,0.95,0.92,0.90,0.91,0.94,0.97,1.01,1.04,1.06];
+
+function buildCharts(kNec,gNec,tar,fNec,kTot,gTot,fRent,temT){
+  const anos=Array.from({length:25},(_,i)=>`Ano ${i+1}`);
+  
+  // Retorno necessário
+  let an=[],rn=[],acN=0;
+  for(let i=1;i<=25;i++){
+    const ef=Math.pow(1-DEG,i);const t2=tar*Math.pow(1+REA,i);
+    acN+=gNec*12*ef*t2; an.push(+acN.toFixed(0)); rn.push(+(acN-fNec).toFixed(0));
+  }
+  if(charts.nec) charts.nec.destroy();
+  charts.nec=new Chart(fEl('chart-nec').getContext('2d'),{
+    type:'line',data:{labels:anos,datasets:[
+      {label:'Economia Acum. (R$)',data:an,borderColor:'#1A7A4A',backgroundColor:'rgba(26,122,74,.08)',fill:true,tension:.4,pointRadius:1},
+      {label:'Retorno Líquido (R$)',data:rn,borderColor:getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()||'#C89B3C',backgroundColor:'rgba(200,155,60,.08)',fill:true,tension:.4,pointRadius:1},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+      scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{maxTicksLimit:13,font:{size:10}}}}}
+  });
+
+  // Retorno rentável
+  if(temT&&fRent>0){
+    let ar=[],rr=[],acR=0;
+    for(let i=1;i<=25;i++){
+      const ef=Math.pow(1-DEG,i);const t2=tar*Math.pow(1+REA,i);
+      const econT=(gNec*12*ef*t2)+(exc_from_last()*12*ef*TEXC*Math.pow(1+REA,i));
+      acR+=econT; ar.push(+acR.toFixed(0)); rr.push(+(acR-fRent).toFixed(0));
+    }
+    if(charts.rent) charts.rent.destroy();
+    charts.rent=new Chart(fEl('chart-rent').getContext('2d'),{
+      type:'line',data:{labels:anos,datasets:[
+        {label:'Receita Acum. (R$)',data:ar,borderColor:'#6D28D9',backgroundColor:'rgba(109,40,217,.08)',fill:true,tension:.4,pointRadius:1},
+        {label:'Retorno Líquido (R$)',data:rr,borderColor:'#C89B3C',backgroundColor:'rgba(200,155,60,.08)',fill:true,tension:.4,pointRadius:1},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+        scales:{y:{ticks:{callback:v=>'R$'+Math.round(v/1000)+'k',font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{maxTicksLimit:13,font:{size:10}}}}}
+    });
+  }
+
+  // Geração mensal
+  const gerN=FMES.map(f=>Math.round(gNec*f));
+  const gerT=temT?FMES.map(f=>Math.round(gTot*f)):null;
+  if(charts.ger) charts.ger.destroy();
+  const dsGer=[{label:'Geração Necessária (kWh)',data:gerN,backgroundColor:'rgba(200,155,60,.7)',borderColor:'#C89B3C',borderWidth:1}];
+  if(gerT) dsGer.push({label:'Geração Total Telhado (kWh)',data:gerT,backgroundColor:'rgba(109,40,217,.5)',borderColor:'#6D28D9',borderWidth:1});
+  charts.ger=new Chart(fEl('chart-ger').getContext('2d'),{
+    type:'bar',data:{labels:MESES,datasets:dsGer},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},
+      scales:{y:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{font:{size:11}}}}}
+  });
+}
+
+function exc_from_last(){return LAST?LAST.exc:0;}
+
+// ── TIR ──
+function calcTIR(inv,gerAnual,tar,anos){
+  let lo=0,hi=200;
+  for(let i=0;i<60;i++){
+    const r=(lo+hi)/2/100; let vpl=-inv;
+    for(let t=1;t<=anos;t++) vpl+=gerAnual*tar*Math.pow(1+REA,t-1)*Math.pow(1-DEG,t-1)/Math.pow(1+r,t);
+    if(vpl>0)lo=(lo+hi)/2;else hi=(lo+hi)/2;
+  }
+  return (lo+hi)/2;
+}
+
+function novaSim(){
+  fEl('form-section').style.display='block';
+  fEl('resultado').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ================================================================
+// EXPORTAÇÃO EXCEL
+// ================================================================
+function exportExcel(){
+  if(!LAST){alert('Gere uma proposta primeiro.');return;}
+  const d=LAST; const c=d.c; const wb=XLSX.utils.book_new();
+
+  // ABA 1 — RESUMO
+  const s1=[['PROPOSTA ASCENDER SOLAR TECH'],[''],
+    ['Cliente',d.nome],['Cidade',d.cidade],['Concessionária',d.conc],
+    ['Responsável',d.resp],['Data',today()],['Tabela',PR_STATE.data||today()],
+    [''],['── PROPOSTA 1: SISTEMA NECESSÁRIO ──'],
+    ['Potência (kWp)',d.kNec],['Módulos',d.nNec],['Módulo',d.mod.label],
+    ['Inversor',d.inv],['Preço Final (R$)',d.cN.final],['Preço/kWp (R$)',d.cN.kwp_preco],
+    ['Margem (%)',d.cN.mpct],['Economia mensal (R$)',d.econN],
+    ['Payback (anos)',d.pbN],['TIR (%)',d.tirN/100],
+    ['Economia 25 anos (R$)',d.e25N],['CO₂ evitado (ton)',d.co2N],
+    [''],['── PROPOSTA 2: TELHADO RENTÁVEL ──'],
+    ...(d.cR?[
+      ['Potência total (kWp)',d.kTot],['Módulos totais',d.mTot],
+      ['Geração anual média TR (kWh)',d.gerAnualRent],
+      ['Excedente mensal (kWh)',d.exc],['Crédito excedente (R$/mês)',d.cred],
+      ['Adequação trifásica',d.trifCB?`Sim — R$ ${d.adqV}`:'Não'],
+      ['Preço Final (R$)',d.cR.final],['Preço/kWp (R$)',d.cR.kwp_preco],
+      ['Margem (%)',d.cR.mpct],['Receita mensal (R$)',d.econR],
+      ['Payback (anos)',d.pbR],['TIR (%)',d.tirR/100],
+      ['Receita 25 anos (R$)',d.e25R],
+    ]:[['Telhado não informado — proposta não gerada','—']])
+  ];
+  const ws1=XLSX.utils.aoa_to_sheet(s1);ws1['!cols']=[{wch:36},{wch:22}];
+  XLSX.utils.book_append_sheet(wb,ws1,'Resumo');
+
+  // ABA 2 — GERAÇÃO MENSAL
+  const s2=[['Mês','Ger. Necessária (kWh)','Ger. Telhado Total (kWh)','Consumo (kWh)','Saldo (kWh)','Saldo R$','Excedente (kWh)','Crédito TR (R$)']];
+  MESES.forEach((m,i)=>{
+    const gn=Math.round(d.gNec*FMES[i]); const gt=d.kTot>0?Math.round(d.gTot*FMES[i]):0;
+    const sal=gn-d.consumo; const exc2=Math.max(0,gt-gn);
+    s2.push([m,gn,gt||'',d.consumo,sal,+(sal*d.tarifa).toFixed(2),exc2||'',+(exc2*TEXC).toFixed(2)||'']);
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(s2);ws2['!cols']=[{wch:6},{wch:22},{wch:24},{wch:14},{wch:12},{wch:12},{wch:16},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws2,'Geração Mensal');
+
+  // ABA 3 — RETORNO 25 ANOS
+  const s3=[['Ano','Ef.%','Ger. Nec. (kWh)','Tarifa','Econ. Nec. (R$)','Econ. Acum. Nec. (R$)','Ret. Nec. (R$)','Receita TR (R$)','Receita Acum. TR (R$)','Ret. TR (R$)']];
+  let acN=0,acR=0;
+  for(let i=1;i<=25;i++){
+    const ef=Math.pow(1-DEG,i); const gn=d.gNec*12*ef; const t2=d.tarifa*Math.pow(1+REA,i);
+    const en=gn*t2; acN+=en;
+    const er=d.cR?(gn*t2+d.cred*12*ef*Math.pow(1+REA,i)):0; acR+=er;
+    s3.push([i,+(ef*100).toFixed(2),+gn.toFixed(1),+t2.toFixed(4),+en.toFixed(2),+acN.toFixed(2),+(acN-d.cN.final).toFixed(2),
+      d.cR?+er.toFixed(2):'',d.cR?+acR.toFixed(2):'',d.cR?+(acR-d.cR.final).toFixed(2):'']);
+  }
+  const ws3=XLSX.utils.aoa_to_sheet(s3);ws3['!cols']=[{wch:5},{wch:8},{wch:16},{wch:10},{wch:16},{wch:20},{wch:16},{wch:16},{wch:20},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,ws3,'Retorno 25 Anos');
+
+  // ABA 4 — CUSTOS INTERNOS
+  function matRows(r,kwp,nMod,isR){
+    return [
+      [`Kit FV${isR?' (TR)':''}`,`${kwp.toFixed(2)}kWp × R$${fmtN(r.pk)}/kWp`,'NÃO',r.kit],
+      ['Mão de Obra',`${kwp.toFixed(2)}kWp × R$${c.mdo}`,'SIM',r.mdo],
+      ['Materiais AC',`MAX(R$${c.matmin},${kwp.toFixed(2)}×R$${c.matac})`,'SIM',r.mac],
+      ...(d.solo?[['Estrutura Solo',`${nMod}×R$150`,'SIM',r.str]]:[]),
+      ...(isR&&d.trifCB?[['Adequação Trifásica','Valor fixo','SIM',r.adq]]:[]),
+      [`Impostos (${c.imp}%)`,`Base R$${fmtN(r.baseImp)}`,'—',r.imp],
+      ['CUSTO TOTAL','','',r.total],['Margem','sobre custo total','',r.marg],['PREÇO FINAL','','',r.final],
+      ['Lucro bruto (R$)',r.marg,'',''],['Margem s/ preço final (%)',r.mpct,'',''],
+    ];
+  }
+  const s4=[['CUSTOS INTERNOS — USO EXCLUSIVO'],[''],
+    ['── PROPOSTA 1: SISTEMA NECESSÁRIO ──'],['Item','Base','Imposto?','R$'],
+    ...matRows(d.cN,d.kNec,d.nNec,false),[''],
+    ...(d.cR?[['── PROPOSTA 2: TELHADO RENTÁVEL ──'],['Item','Base','Imposto?','R$'],...matRows(d.cR,d.kTot,d.mTot,true)]:[])
+  ];
+  const ws4=XLSX.utils.aoa_to_sheet(s4);ws4['!cols']=[{wch:32},{wch:30},{wch:14},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws4,'Custos Internos');
+
+  XLSX.writeFile(wb,`Proposta_${(d.nome||'cliente').replace(/\s+/g,'_')}_${today().replace(/\//g,'-')}.xlsx`);
+}
+
+init();
+</script>
+</body>
+</html>
